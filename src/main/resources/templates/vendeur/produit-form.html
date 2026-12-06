@@ -5,10 +5,10 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container mt-4" style="max-width: 720px;">
     <h1 class="h3 mb-3" th:text="${titreFormulaire}">Produit</h1>
-    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
-        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Erreur</div>
-    </div>
     <form th:action="@{${action}}" th:object="${produitForm}" method="post" enctype="multipart/form-data" novalidate>
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Erreur</div>
+        </div>
         <div class="mb-3">
             <label class="form-label">Nom du produit</label>
             <input class="form-control" th:field="*{nom}" th:errorclass="is-invalid">

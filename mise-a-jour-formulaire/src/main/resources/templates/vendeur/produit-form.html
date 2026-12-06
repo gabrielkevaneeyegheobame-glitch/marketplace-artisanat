@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head(${titreFormulaire})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container mt-4" style="max-width: 720px;">
+    <h1 class="h3 mb-3" th:text="${titreFormulaire}">Produit</h1>
+    <form th:action="@{${action}}" th:object="${produitForm}" method="post" enctype="multipart/form-data" novalidate>
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Erreur</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Nom du produit</label>
+            <input class="form-control" th:field="*{nom}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{nom}">Erreur</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" rows="3" th:field="*{description}" th:errorclass="is-invalid"></textarea>
+            <div class="invalid-feedback" th:errors="*{description}">Erreur</div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Prix (FCFA)</label>
+                <input class="form-control" type="number" min="1" step="1" th:field="*{prix}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{prix}">Erreur</div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Stock</label>
+                <input class="form-control" type="number" min="0" th:field="*{stock}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{stock}">Erreur</div>
+            </div>
+            <div class="col-md-5 mb-3">
+                <label class="form-label">Catégorie</label>
+                <select class="form-select" th:field="*{categorieId}" th:errorclass="is-invalid">
+                    <option value="">-- Choisir --</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.nom}">Catégorie</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{categorieId}">Erreur</div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Image (jpg, png, webp ou gif, 2 Mo maximum)</label>
+            <input class="form-control" type="file" name="image" accept="image/*">
+            <div class="mt-2" th:if="${produit != null and produit.cheminImage != null}">
+                <img th:src="@{/uploads/{f}(f=${produit.cheminImage})}" alt="" style="max-height: 120px;" class="rounded">
+                <div class="form-text">Image actuelle (choisissez un fichier pour la remplacer).</div>
+            </div>
+        </div>
+        <button class="btn btn-success" type="submit">Enregistrer</button>
+        <a class="btn btn-outline-secondary" th:href="@{/vendeur/produits}">Annuler</a>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

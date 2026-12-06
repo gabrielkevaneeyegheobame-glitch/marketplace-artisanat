@@ -7,10 +7,10 @@
     <div class="card shadow-sm">
         <div class="card-body">
             <h1 class="h4 mb-3">Créer un compte</h1>
-            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
-                <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Erreur</div>
-            </div>
             <form th:action="@{/inscription}" th:object="${inscriptionDto}" method="post" novalidate>
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Erreur</div>
+                </div>
                 <div class="mb-3">
                     <label class="form-label">Je suis</label>
                     <select class="form-select" th:field="*{role}" id="role">
