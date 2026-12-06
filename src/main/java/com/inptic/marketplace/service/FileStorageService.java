@@ -1,43 +1,33 @@
 package com.inptic.marketplace.service;
 
+import com.inptic.marketplace.entity.ImageStockee;
 import com.inptic.marketplace.exception.BusinessException;
-import org.springframework.beans.factory.annotation.Value;
+import com.inptic.marketplace.repository.ImageStockeeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
-/** Enregistre les images des produits sur le disque, avec controle du type et de la taille. */
+/**
+ * Enregistre les images des produits dans la base de donnees, avec controle du type et de la taille.
+ * (Stockage en base : le disque des hebergeurs gratuits est efface a chaque redemarrage.)
+ */
 @Service
 public class FileStorageService {
 
     private static final Set<String> EXTENSIONS = Set.of("jpg", "jpeg", "png", "webp", "gif");
     private static final long TAILLE_MAX = 2L * 1024 * 1024;
 
-    private final Path dossier;
+    private final ImageStockeeRepository imageRepository;
 
-    public FileStorageService(@Value("${marketplace.upload-dir:uploads}") String dossier) {
-        this.dossier = Paths.get(dossier).toAbsolutePath().normalize();
-        try {
-            Files.createDirectories(this.dossier);
-        } catch (IOException e) {
-            throw new IllegalStateException("Impossible de créer le dossier d'upload", e);
-        }
+    public FileStorageService(ImageStockeeRepository imageRepository) {
+        this.imageRepository = imageRepository;
     }
 
-    public Path getDossier() {
-        return dossier;
-    }
-
-    /** Retourne le nom du fichier enregistre, ou null si aucun fichier n'a ete envoye. */
+    /** Retourne le nom de l'image enregistree, ou null si aucun fichier n'a ete envoye. */
     public String enregistrer(MultipartFile fichier) {
         if (fichier == null || fichier.isEmpty()) {
             return null;
@@ -53,8 +43,12 @@ public class FileStorageService {
             throw new BusinessException("Format d'image non accepté (jpg, png, webp ou gif).");
         }
         String nom = UUID.randomUUID() + "." + extension;
-        try (InputStream in = fichier.getInputStream()) {
-            Files.copy(in, dossier.resolve(nom), StandardCopyOption.REPLACE_EXISTING);
+        try {
+            ImageStockee image = new ImageStockee();
+            image.setNom(nom);
+            image.setTypeContenu(type);
+            image.setDonnees(fichier.getBytes());
+            imageRepository.save(image);
         } catch (IOException e) {
             throw new BusinessException("Échec de l'enregistrement de l'image.");
         }
@@ -66,8 +60,8 @@ public class FileStorageService {
             return;
         }
         try {
-            Files.deleteIfExists(dossier.resolve(nom).normalize());
-        } catch (IOException ignored) {
+            imageRepository.deleteById(nom);
+        } catch (RuntimeException ignored) {
             // suppression "au mieux" : l'echec n'est pas bloquant
         }
     }
