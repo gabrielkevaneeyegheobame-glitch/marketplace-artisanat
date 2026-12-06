@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Mes produits')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Mes produits</h1>
+        <a class="btn btn-success" th:href="@{/vendeur/produits/nouveau}">+ Nouveau produit</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p class="text-muted" th:if="${page.empty}">Vous n'avez encore aucun produit.</p>
+    <div class="table-responsive bg-white rounded shadow-sm" th:unless="${page.empty}">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${page.content}">
+                <td th:text="${p.nom}">Produit</td>
+                <td th:text="${p.categorie.nom}">Catégorie</td>
+                <td th:text="${#numbers.formatInteger(p.prix, 1, 'WHITESPACE')} + ' FCFA'">0</td>
+                <td><span th:text="${p.stock}" th:classappend="${p.stock lt 3} ? 'text-danger fw-bold'">0</span></td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/vendeur/produits/{id}/modifier(id=${p.id})}">Modifier</a>
+                    <form th:action="@{/vendeur/produits/{id}/supprimer(id=${p.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Supprimer ce produit du catalogue ?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-3" th:replace="~{fragments/layout :: pagination(${page}, ${base}, ${qs})}"></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

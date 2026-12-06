@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Commandes reçues')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container mt-4">
+    <h1 class="h3 mb-3">Commandes reçues</h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p class="text-muted" th:if="${page.empty}">Aucune commande pour le moment.</p>
+
+    <div class="card mb-3" th:each="sc : ${page.content}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+                Commande n° <strong th:text="${sc.commande.id}">1</strong>
+                · <span th:text="${#temporals.format(sc.commande.dateCommande, 'dd/MM/yyyy HH:mm')}">date</span>
+                · <span th:text="${sc.commande.acheteur.utilisateur.nom}">Client</span>
+            </span>
+            <span class="badge" th:text="${sc.statut.libelle}"
+                  th:classappend="${sc.statut.name() == 'LIVREE'} ? 'text-bg-success' : (${sc.statut.name() == 'ANNULEE'} ? 'text-bg-danger' : 'text-bg-warning')">Statut</span>
+        </div>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between" th:each="l : ${sc.lignes}">
+                <span><span th:text="${l.produit.nom}">Produit</span> × <span th:text="${l.quantite}">1</span></span>
+                <span th:text="${#numbers.formatInteger(l.sousTotal, 1, 'WHITESPACE')} + ' FCFA'">0</span>
+            </li>
+        </ul>
+        <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>
+                Montant : <strong th:text="${#numbers.formatInteger(sc.montant, 1, 'WHITESPACE')} + ' FCFA'">0</strong>
+                · Commission : <span th:text="${#numbers.formatInteger(sc.commission, 1, 'WHITESPACE')} + ' FCFA'">0</span>
+                · Livraison : <small th:text="${sc.commande.acheteur.adresseLivraison}">adresse</small>
+            </span>
+            <span th:if="${!sc.statut.suivants().empty}">
+                <form th:each="s : ${sc.statut.suivants()}" th:action="@{/vendeur/commandes/{id}/statut(id=${sc.id})}"
+                      method="post" class="d-inline"
+                      onsubmit="return confirm('Confirmer le changement de statut ?');">
+                    <input type="hidden" name="statut" th:value="${s.name()}">
+                    <button type="submit" class="btn btn-sm"
+                            th:classappend="${s.name() == 'ANNULEE'} ? 'btn-outline-danger' : 'btn-success'"
+                            th:text="${s.name() == 'ANNULEE'} ? 'Annuler' : ('Marquer ' + ${s.libelle.toLowerCase()})">Action</button>
+                </form>
+            </span>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: pagination(${page}, ${base}, ${qs})}"></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

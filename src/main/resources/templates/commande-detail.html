@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Détail de la commande')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container mt-4">
+    <a th:href="@{/commandes}" class="text-decoration-none">← Mes commandes</a>
+    <h1 class="h3 mt-2">Commande n° <span th:text="${commande.id}">1</span></h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p class="text-muted">
+        Passée le <span th:text="${#temporals.format(commande.dateCommande, 'dd/MM/yyyy HH:mm')}">date</span>
+        · Paiement <span th:text="${commande.paiement.mode.replace('_', ' ')}">mode</span>
+        (<span th:text="${commande.paiement.statut}">REUSSI</span>)
+    </p>
+
+    <div class="card mb-3" th:each="sc : ${commande.sousCommandes}">
+        <div class="card-header d-flex justify-content-between">
+            <strong th:text="${sc.vendeur.boutique}">Boutique</strong>
+            <span class="badge" th:text="${sc.statut.libelle}"
+                  th:classappend="${sc.statut.name() == 'LIVREE'} ? 'text-bg-success' : (${sc.statut.name() == 'ANNULEE'} ? 'text-bg-danger' : 'text-bg-warning')">Statut</span>
+        </div>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center" th:each="l : ${sc.lignes}">
+                <span>
+                    <a th:href="@{/produits/{id}(id=${l.produit.id})}" th:text="${l.produit.nom}">Produit</a>
+                    × <span th:text="${l.quantite}">1</span>
+                    <small class="text-muted" th:if="${sc.statut.name() == 'LIVREE'}">
+                        · <a th:href="@{/produits/{id}(id=${l.produit.id})}">Donner un avis</a>
+                    </small>
+                </span>
+                <span th:text="${#numbers.formatInteger(l.sousTotal, 1, 'WHITESPACE')} + ' FCFA'">0</span>
+            </li>
+        </ul>
+        <div class="card-footer text-end">
+            Sous-total : <strong th:text="${#numbers.formatInteger(sc.montant, 1, 'WHITESPACE')} + ' FCFA'">0</strong>
+        </div>
+    </div>
+    <p class="h5 text-end">Total : <span class="prix" th:text="${#numbers.formatInteger(commande.total, 1, 'WHITESPACE')} + ' FCFA'">0</span></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

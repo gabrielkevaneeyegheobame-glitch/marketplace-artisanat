@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Mon panier')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container mt-4">
+    <h1 class="h3 mb-3">Mon panier</h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div th:if="${lignes.empty}" class="alert alert-light border">
+        Votre panier est vide. <a th:href="@{/produits}">Découvrir le catalogue</a>
+    </div>
+
+    <div th:unless="${lignes.empty}">
+        <div class="table-responsive bg-white rounded shadow-sm">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Produit</th><th>Boutique</th><th>Prix</th><th style="width:170px">Quantité</th><th>Sous-total</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${lignes}">
+                    <td><a th:href="@{/produits/{id}(id=${l.produit.id})}" th:text="${l.produit.nom}">Produit</a></td>
+                    <td th:text="${l.produit.vendeur.boutique}">Boutique</td>
+                    <td th:text="${#numbers.formatInteger(l.produit.prix, 1, 'WHITESPACE')} + ' FCFA'">0</td>
+                    <td>
+                        <form th:action="@{/panier/modifier}" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="produitId" th:value="${l.produit.id}">
+                            <input class="form-control form-control-sm" type="number" name="quantite" min="0"
+                                   th:max="${l.produit.stock}" th:value="${l.quantite}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">OK</button>
+                        </form>
+                    </td>
+                    <td th:text="${#numbers.formatInteger(l.sousTotal, 1, 'WHITESPACE')} + ' FCFA'">0</td>
+                    <td>
+                        <form th:action="@{/panier/retirer/{id}(id=${l.produit.id})}" method="post">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Retirer</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <p class="h5">Total : <span class="prix" th:text="${#numbers.formatInteger(total, 1, 'WHITESPACE')} + ' FCFA'">0</span></p>
+                <p class="small text-muted">Une commande contenant des produits de plusieurs boutiques est automatiquement scindée par vendeur.</p>
+                <form th:action="@{/panier/commander}" method="post" class="row g-2"
+                      onsubmit="return confirm('Confirmer le paiement et la commande ?');">
+                    <div class="col-md-4">
+                        <select class="form-select" name="modePaiement">
+                            <option th:each="m : ${modes}" th:value="${m}" th:text="${m.replace('_', ' ')}">Mode</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-grid">
+                        <button class="btn btn-success" type="submit">Payer (simulation) et commander</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

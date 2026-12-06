@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Tableau de bord vendeur')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container mt-4">
+    <h1 class="h3">Tableau de bord · <span th:text="${vendeur.boutique}">Boutique</span></h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="row g-3 mt-1">
+        <div class="col-md-4"><div class="card stat-card"><div class="card-body">
+            <div class="text-muted">Produits en vente</div><div class="h3" th:text="${stats.nbProduits}">0</div></div></div></div>
+        <div class="col-md-4"><div class="card stat-card"><div class="card-body">
+            <div class="text-muted">Commandes reçues</div><div class="h3" th:text="${stats.nbCommandes}">0</div></div></div></div>
+        <div class="col-md-4"><div class="card stat-card"><div class="card-body">
+            <div class="text-muted">À traiter (en attente)</div><div class="h3" th:text="${stats.nbEnAttente}">0</div></div></div></div>
+        <div class="col-md-4"><div class="card stat-card"><div class="card-body">
+            <div class="text-muted">Chiffre d'affaires</div>
+            <div class="h3" th:text="${#numbers.formatInteger(stats.chiffreAffaires, 1, 'WHITESPACE')} + ' FCFA'">0</div></div></div></div>
+        <div class="col-md-4"><div class="card stat-card"><div class="card-body">
+            <div class="text-muted">Commission de la plateforme (10 %)</div>
+            <div class="h3" th:text="${#numbers.formatInteger(stats.commissions, 1, 'WHITESPACE')} + ' FCFA'">0</div></div></div></div>
+        <div class="col-md-4"><div class="card stat-card"><div class="card-body">
+            <div class="text-muted">Revenu net pour vous</div>
+            <div class="h3 prix" th:text="${#numbers.formatInteger(stats.netVendeur, 1, 'WHITESPACE')} + ' FCFA'">0</div></div></div></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <a class="btn btn-success" th:href="@{/vendeur/produits/nouveau}">+ Nouveau produit</a>
+        <a class="btn btn-outline-success" th:href="@{/vendeur/commandes}">Voir les commandes</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

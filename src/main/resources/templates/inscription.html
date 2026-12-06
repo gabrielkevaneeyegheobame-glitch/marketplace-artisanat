@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Inscription')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container mt-4" style="max-width: 640px;">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h1 class="h4 mb-3">Créer un compte</h1>
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Erreur</div>
+            </div>
+            <form th:action="@{/inscription}" th:object="${inscriptionDto}" method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label">Je suis</label>
+                    <select class="form-select" th:field="*{role}" id="role">
+                        <option value="ACHETEUR">Acheteur</option>
+                        <option value="VENDEUR">Vendeur (artisan)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nom complet</label>
+                    <input class="form-control" th:field="*{nom}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{nom}">Erreur</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">E-mail</label>
+                    <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{email}">Erreur</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Mot de passe (8 caractères minimum)</label>
+                        <input class="form-control" type="password" th:field="*{motDePasse}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{motDePasse}">Erreur</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Confirmation</label>
+                        <input class="form-control" type="password" th:field="*{confirmation}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{confirmation}">Erreur</div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Téléphone</label>
+                    <input class="form-control" th:field="*{telephone}">
+                </div>
+
+                <div id="blocVendeur">
+                    <hr>
+                    <h2 class="h6">Informations de la boutique</h2>
+                    <div class="mb-3">
+                        <label class="form-label">Nom de la boutique</label>
+                        <input class="form-control" th:field="*{boutique}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ville</label>
+                        <input class="form-control" th:field="*{ville}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" rows="2" th:field="*{description}"></textarea>
+                    </div>
+                </div>
+                <div id="blocAcheteur">
+                    <hr>
+                    <div class="mb-3">
+                        <label class="form-label">Adresse de livraison</label>
+                        <input class="form-control" th:field="*{adresseLivraison}">
+                    </div>
+                </div>
+                <button class="btn btn-success w-100" type="submit">Créer mon compte</button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script>
+    const role = document.getElementById('role');
+    function basculer() {
+        const vendeur = role.value === 'VENDEUR';
+        document.getElementById('blocVendeur').style.display = vendeur ? 'block' : 'none';
+        document.getElementById('blocAcheteur').style.display = vendeur ? 'none' : 'block';
+    }
+    role.addEventListener('change', basculer);
+    basculer();
+</script>
+</body>
+</html>

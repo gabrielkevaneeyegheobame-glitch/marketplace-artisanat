@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+<head th:replace="~{fragments/layout :: head(${produit.nom})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container mt-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <a th:href="@{/produits}" class="text-decoration-none">← Retour au catalogue</a>
+
+    <div class="row mt-3 g-4">
+        <div class="col-md-6">
+            <img th:if="${produit.cheminImage}" class="img-detail" th:src="@{/uploads/{f}(f=${produit.cheminImage})}" alt="">
+            <div th:unless="${produit.cheminImage}" class="img-placeholder rounded" style="height: 320px; font-size: 6rem;">🎭</div>
+        </div>
+        <div class="col-md-6">
+            <span class="badge text-bg-light" th:text="${produit.categorie.nom}">Catégorie</span>
+            <h1 class="h3 mt-2" th:text="${produit.nom}">Produit</h1>
+            <p class="text-muted mb-1">
+                Vendu par <strong th:text="${produit.vendeur.boutique}">Boutique</strong>
+                <span th:if="${produit.vendeur.ville}" th:text="'· ' + ${produit.vendeur.ville}"></span>
+            </p>
+            <p class="mb-2" th:if="${moyenne != null}">
+                ⭐ <strong th:text="${#numbers.formatDecimal(moyenne, 1, 1)}">4.5</strong> / 5
+                <span class="text-muted" th:text="'(' + ${avisListe.size()} + ' avis)'"></span>
+            </p>
+            <p class="text-muted" th:unless="${moyenne != null}">Pas encore d'avis.</p>
+            <p class="display-6 prix" th:text="${#numbers.formatInteger(produit.prix, 1, 'WHITESPACE')} + ' FCFA'">0 FCFA</p>
+            <p th:text="${produit.description}">Description</p>
+
+            <p th:if="${produit.stock > 0}" class="text-success">En stock : <span th:text="${produit.stock}">0</span></p>
+            <p th:unless="${produit.stock > 0}" class="text-danger fw-bold">Rupture de stock</p>
+
+            <div sec:authorize="hasRole('ACHETEUR')" th:if="${produit.stock > 0}">
+                <form th:action="@{/panier/ajouter}" method="post" class="row g-2">
+                    <input type="hidden" name="produitId" th:value="${produit.id}">
+                    <div class="col-4">
+                        <input class="form-control" type="number" name="quantite" value="1" min="1" th:max="${produit.stock}">
+                    </div>
+                    <div class="col-8 d-grid">
+                        <button class="btn btn-success" type="submit">Ajouter au panier</button>
+                    </div>
+                </form>
+            </div>
+            <div sec:authorize="!isAuthenticated()" class="alert alert-light border">
+                <a th:href="@{/login}">Connectez-vous</a> avec un compte acheteur pour commander.
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-4">
+    <h2 class="h5">Avis des clients</h2>
+
+    <div class="card mb-3" th:if="${peutNoter}">
+        <div class="card-body">
+            <h3 class="h6">Donnez votre avis (produit livré)</h3>
+            <form th:action="@{/avis}" method="post" class="row g-2">
+                <input type="hidden" name="produitId" th:value="${produit.id}">
+                <div class="col-md-2">
+                    <select class="form-select" name="note">
+                        <option value="5">5 ★★★★★</option>
+                        <option value="4">4 ★★★★</option>
+                        <option value="3">3 ★★★</option>
+                        <option value="2">2 ★★</option>
+                        <option value="1">1 ★</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <input class="form-control" name="commentaire" maxlength="500" placeholder="Votre commentaire">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button class="btn btn-outline-success" type="submit">Publier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <p class="text-muted" th:if="${avisListe.empty}">Aucun avis pour le moment.</p>
+    <div class="card mb-2" th:each="a : ${avisListe}">
+        <div class="card-body py-2">
+            <strong th:text="${a.acheteur.utilisateur.nom}">Client</strong>
+            <span class="text-warning" th:text="${'★'.repeat(a.note)}">★★★★★</span>
+            <small class="text-muted" th:text="${#temporals.format(a.dateAvis, 'dd/MM/yyyy')}">date</small>
+            <div th:text="${a.commentaire}">Commentaire</div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
