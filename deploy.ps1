@@ -10,7 +10,9 @@
 #   4. Compte Render + cle API (Account Settings > API Keys)
 # =====================================================================
 
-$ErrorActionPreference = "Stop"
+# "Continue" : sous PowerShell 5.1, "Stop" fait planter le script des qu'une commande
+# externe (git, gh) ecrit un avertissement. Les erreurs sont verifiees a la main.
+$ErrorActionPreference = "Continue"
 
 function Fail($msg) { Write-Host "ERREUR : $msg" -ForegroundColor Red; exit 1 }
 function Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
@@ -44,21 +46,28 @@ $dbUrl = "jdbc:mysql://${dbHost}:${dbPort}/marketplace_artisanat?createDatabaseI
 
 # ---------- 2. GitHub ----------
 Step "Envoi du projet sur GitHub (depot public, sans mot de passe dedans)"
-if (-not (Test-Path ".\.git")) { git init | Out-Null }
-git add . | Out-Null
-git commit -m "Deploiement marketplace-artisanat" 2>&1 | Out-Null
-git branch -M main
-
 $ghUser = (gh api user --jq .login).Trim()
+if (-not $ghUser) { Fail "Impossible de lire votre compte GitHub. Relancez : gh auth login" }
 $repoUrl = "https://github.com/$ghUser/$repoName"
 
+if (-not (Test-Path ".\.git")) { git init *> $null }
+git config core.safecrlf false
+if (-not (git config user.name))  { git config user.name  $ghUser }
+if (-not (git config user.email)) { git config user.email "$ghUser@users.noreply.github.com" }
+
+git add . *> $null
+git commit -m "Deploiement marketplace-artisanat" *> $null
+git rev-parse --verify HEAD *> $null
+if ($LASTEXITCODE -ne 0) { Fail "Le commit Git a echoue." }
+git branch -M main *> $null
+
+git remote remove origin *> $null
 gh repo view "$ghUser/$repoName" *> $null
 if ($LASTEXITCODE -ne 0) {
     gh repo create $repoName --public --source . --remote origin --push
     if ($LASTEXITCODE -ne 0) { Fail "Creation du depot GitHub impossible." }
 } else {
     Write-Host "Le depot existe deja, mise a jour du code."
-    git remote remove origin 2>$null
     git remote add origin "$repoUrl.git"
     git push -u origin main --force
     if ($LASTEXITCODE -ne 0) { Fail "git push a echoue." }
